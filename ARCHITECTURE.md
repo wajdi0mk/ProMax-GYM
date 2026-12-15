@@ -13,7 +13,7 @@ Short notes on how the project is organised. The source is in a private reposito
 | `src/store/` | Zustand store, persisted with AsyncStorage. |
 | `src/providers/` | App providers, session sync and the Realtime subscription. |
 | `src/theme/` | Design tokens. |
-| `supabase/migrations/` | SQL schema, functions and triggers. |
+| `supabase/migrations/` | SQL schema, functions, triggers and access policies. |
 
 ## Data flow
 
@@ -23,4 +23,4 @@ Short notes on how the project is organised. The source is in a private reposito
 
 ## Status
 
-Access control is being reworked. `expo-sqlite` has no tables and is being removed.
+Members choose their own password, admins use individual accounts, and permissions are enforced by database policies. This has been tested only against a local database, not a live Supabase project. Database permission tests exist; app tests do not.
