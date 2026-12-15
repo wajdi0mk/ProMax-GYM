@@ -1,29 +1,26 @@
-# Pro Max Gym — Architecture Rules
+# Architecture notes
 
-## Folder responsibilities
+Short notes on how the project is organised. The source is in a private repository and is available on request.
 
-| Folder | Responsibility |
+## Layout
+
+| Folder | Contents |
 |---|---|
-| `app/` | Expo Router routes and navigation **only**. Route files import screens from `src/features/*` and contain no business logic. |
-| `src/features/<feature>/` | All real logic and UI for a feature. When a feature grows, split it into `components/`, `hooks/`, `services/`, `store/`, `types/`, `utils/`, `constants/` — only the subfolders it actually needs. |
-| `src/components/ui/` | Generic, brand-styled building blocks (Button, Card, Modal, Input, Skeleton…). No feature knowledge. |
-| `src/components/layout/` | Screen shells, headers, tab bar pieces. |
-| `src/services/supabase/` | Supabase client and shared remote helpers. |
-| `src/services/database/` | Expo SQLite setup and migrations (offline Iron Log data). |
-| `src/store/` | Global Zustand stores (app-wide only; feature stores live in their feature). |
-| `src/hooks/`, `src/utils/`, `src/constants/`, `src/types/` | Cross-feature shared code. |
-| `src/theme/` | Pro Max design tokens (colors, spacing, typography). |
-| `supabase/migrations/`, `supabase/seed/` | SQL schema, RLS policies, seed data. |
-| `docs/` | Product specification, design reference screenshots, architecture notes. |
+| `app/` | Expo Router routes: `(auth)`, `(tabs)` for the member app, and `admin` for the admin screens. Route files import screens from `src/features/`. |
+| `src/features/` | Screens and feature logic: auth, hub, feed, iron-log, leaderboard, coaches, shop, profile and admin. |
+| `src/components/` | Shared UI building blocks and layout pieces. |
+| `src/services/supabase/` | Supabase client and the auth, club sync, admin and storage helpers. |
+| `src/store/` | Zustand store, persisted with AsyncStorage. |
+| `src/providers/` | App providers, session sync and the Realtime subscription. |
+| `src/theme/` | Design tokens. |
+| `supabase/migrations/` | SQL schema, functions and triggers. |
 
-## Rules
+## Data flow
 
-1. Features never import from another feature's internals — share via `src/` shared folders.
-2. Import alias: `@/` → `src/`, `@assets/` → `assets/`.
-3. Permissions are enforced in Supabase RLS, never only in the UI.
-4. **Admin is separate.** The mobile app (iOS + Android) is the member app only. No admin screens, routes, or admin-only code ship in this app. The admin dashboard architecture will be decided later.
-5. Do not create empty placeholder files just to fill folders (`.gitkeep` is used only so git tracks empty folders).
+- Club data (profiles, feed, rewards, coaches, products, check-ins) is read from Supabase and kept in the Zustand store.
+- Supabase Realtime changes trigger a debounced resync of that data.
+- Iron Log data lives only in the local store.
 
-## Design reference
+## Status
 
-`docs/design-reference/` holds the prototype screenshots and `pro_max_gym_mvp_pitch_deck.tsx` (the original React **web** prototype). It is a visual/logic reference only: it is excluded from TypeScript, never imported, and its features are filtered by the MVP spec (e.g. no reservations, discounts, referral, VIP renewal, booking calendar).
+Access control is being reworked. `expo-sqlite` has no tables and is being removed.
